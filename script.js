@@ -357,7 +357,7 @@ function showCompanion(text) {
 // tips given when the player actively asks the ghost for help (click), distinct from the
 // automatic greeting lines above — these are about what to actually DO, not flavor
 const HINT_LINES = {
-  'scene-intro': ['Жми «Начать приключение», когда будешь готов(а).'],
+  'scene-intro': ['Жми «Начать приключение», когда будешь готов.'],
   'scene-hero': ['Выбери класс и уровень сложности — оба нужны, чтобы продолжить.'],
   'scene-riddles': [
     'Не спеши — перечитай вопрос ещё раз, если что-то не сходится.',
@@ -902,7 +902,7 @@ function buildAchievementsList() {
     <div class="a-icon">${ngUnlocked ? '🌟' : '❔'}</div>
     <div>
       <div class="a-title">${ngUnlocked ? 'Легенда New Game+' : '???'}</div>
-      <div class="a-desc">${ngUnlocked ? 'Прошёл(а) весь квест заново, в куда более суровом режиме' : 'Однажды дойдя до конца, можно начать всё сначала...'}</div>
+      <div class="a-desc">${ngUnlocked ? 'Прошёл весь квест заново, в куда более суровом режиме' : 'Однажды дойдя до конца, можно начать всё сначала...'}</div>
         ${ngUnlocked ? '<div class="a-flavor">' + flavorFor('Легенда New Game+') + '</div>' : ''}
     </div>
   `;
