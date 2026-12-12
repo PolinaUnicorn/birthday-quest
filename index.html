@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Birthday Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="sky"></div>
+  <div class="stars" id="stars"></div>
+  <div class="ember-field" id="embers"></div>
+  <div class="vignette" id="vignette"></div>
+
+  <!-- ============ DEV PANEL (type "dev" to toggle) ============ -->
+  <div class="dev-panel" id="devPanel">
+    <div class="dev-panel-title">DEV — прыжок по сценам</div>
+    <div class="dev-panel-grid">
+      <button class="dev-jump" data-scene="scene-intro">Интро</button>
+      <button class="dev-jump" data-scene="scene-hero">Выбор героя</button>
+      <button class="dev-jump" data-scene="scene-map">Карта</button>
+      <button class="dev-jump" data-scene="scene-riddles">Загадки</button>
+      <button class="dev-jump" data-scene="scene-fate">Кубик</button>
+      <button class="dev-jump" data-scene="scene-memory">Руны</button>
+      <button class="dev-jump" data-scene="scene-alchemy">Зельеварение</button>
+      <button class="dev-jump" data-scene="scene-hall">Реакция</button>
+      <button class="dev-jump" data-scene="scene-boss">Босс</button>
+      <button class="dev-jump" data-scene="scene-chest">Сундук</button>
+      <button class="dev-jump" data-scene="scene-secret">Секрет</button>
+      <button class="dev-jump" data-scene="scene-achievements">Награды</button>
+    </div>
+    <button class="dev-skip" id="devSkipBtn">⏭ Пропустить текущее испытание</button>
+    <div class="dev-panel-hint">Впиши "dev" ещё раз — скрыть · впиши "skip" в любой момент — сразу засчитать текущее испытание</div>
+  </div>
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <!-- ============ CHAPTER TITLE CARD (brief, on entering each trial) ============ -->
+  <div class="chapter-card" id="chapterCard">
+    <div class="chapter-card-num" id="chapterCardNum"></div>
+    <div class="chapter-card-title" id="chapterCardTitle"></div>
+    <div class="chapter-card-sub" id="chapterCardSub"></div>
+  </div>
+
+  <!-- ============ END CREDITS OVERLAY ============ -->
+  <div class="credits-overlay" id="creditsOverlay">
+    <button class="credits-close" id="creditsClose">✕ Закрыть</button>
+    <div class="credits-viewport">
+      <div class="credits-scroll" id="creditsScroll">
+        <div class="credits-block">
+          <div class="credits-game-title">THE BIRTHDAY QUEST</div>
+          <div class="credits-tagline">основано на реальных приключениях</div>
+        </div>
+
+        <div class="credits-block">
+          <div class="credits-role">Гейм-дизайнер</div>
+          <div class="credits-name">Поля</div>
+        </div>
+        <div class="credits-block">
+          <div class="credits-role">Сценарист</div>
+          <div class="credits-name">Поля</div>
+        </div>
+        <div class="credits-block">
+          <div class="credits-role">Композитор (веб-звук, эксклюзивно для одного слушателя)</div>
+          <div class="credits-name">Поля</div>
+        </div>
+        <div class="credits-block">
+          <div class="credits-role">Тестировщик</div>
+          <div class="credits-name">тоже Поля</div>
+        </div>
+        <div class="credits-block">
+          <div class="credits-role">Отдел моральной поддержки</div>
+          <div class="credits-name">снова Поля</div>
+        </div>
+        <div class="credits-block">
+          <div class="credits-role">Продюсер и по совместительству жена</div>
+          <div class="credits-name">Поля</div>
+        </div>
+
+        <div class="credits-block">
+          <div class="credits-role">Главный герой</div>
+          <div class="credits-name">Ctoik</div>
+        </div>
+        <div class="credits-block">
+          <div class="credits-role">Финальный босс</div>
+          <div class="credits-name">повержен собственноручно</div>
+        </div>
+
+        <div class="credits-block">
+          <div class="credits-role">Особая благодарность</div>
+          <div class="credits-name">тебе — за то, что досмотрел(а) до конца</div>
+        </div>
+
+        <div class="credits-block credits-final">
+          <div class="credits-heart">❤️</div>
+          <div class="credits-name">С днём рождения.<br>С любовью — 2026.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="audio-controls">
+    <button class="music-toggle" id="musicToggle">🔊</button>
+    <button class="audio-collapse-toggle" id="audioCollapseToggle" title="Показать/скрыть громкость">⚙</button>
+    <div class="audio-sliders" id="audioSliders">
+      <label class="volume-label">🎵<input type="range" id="musicVolumeSlider" class="volume-slider" min="0" max="100" value="60"></label>
+      <label class="volume-label">🔔<input type="range" id="sfxVolumeSlider" class="volume-slider" min="0" max="100" value="70"></label>
+    </div>
+  </div>
+
+  <!-- ============ LOADING ============ -->
+  <section class="scene active" id="scene-loading">
+    <div class="loading-box">
+      <div class="loading-rune"></div>
+      <div class="loading-line" id="l1" style="animation-delay:0.2s">Loading Quest...</div>
+      <div class="loading-line" id="l2" style="animation-delay:1.1s">Loading Legendary Reward...</div>
+      <div class="loading-line ready" id="l3" style="animation-delay:2.0s">Ready.</div>
+    </div>
+  </section>
+
+  <!-- ============ NAME CARD (first-run animated intro) ============ -->
+  <section class="scene" id="scene-namecard">
+    <div class="namecard-wrap">
+      <div class="namecard-eyebrow">Особая версия квеста подготовлена для</div>
+      <div class="namecard-name" id="namecardName">
+        <span>C</span><span>t</span><span>o</span><span>i</span><span>k</span>
+      </div>
+      <div class="namecard-sub">С днём рождения, искатель.</div>
+    </div>
+  </section>
+
+  <!-- ============ INTRO ============ -->
+  <section class="scene" id="scene-intro">
+    <div class="crest"><span>⚔</span></div>
+    <div class="eyebrow">Legendary Adventure</div>
+    <h1 class="title-main">THE BIRTHDAY<br><em>QUEST</em></h1>
+    <div class="subtitle">for Ctoik</div>
+    <div class="divider"></div>
+    <p class="prologue">
+      Архивариусы Ордена давно шептались о древнем артефакте.<br>
+      Найти его способен лишь тот, кто докажет свою <strong>смекалку</strong>,
+      <strong>память</strong> и <strong>решимость</strong>.<br>
+      Сегодня — именно твой день испытаний.
+    </p>
+    <button class="btn" id="startBtn">Начать приключение</button>
+    <div class="hero-level">Сегодня тебе исполняется <b>25</b> уровень</div>
+  </section>
+
+  <!-- ============ HERO SELECT ============ -->
+  <section class="scene" id="scene-hero">
+    <div class="hero-select-card">
+      <div class="eyebrow">Прежде чем ступить на тропу</div>
+      <h2 class="hero-select-title">Кем ты будешь в этой истории?</h2>
+      <p class="fate-flavor">Выбор слегка изменит то, как испытания будут проходить именно для тебя.</p>
+
+      <div class="hero-grid" id="heroGrid">
+        <button class="hero-option" data-class="Воин" data-icon="⚔️">
+          <span class="hero-icon">⚔️</span>
+          <span class="hero-name-label">Воин</span>
+          <span class="hero-desc">Финальный зал требует на один рывок меньше</span>
+        </button>
+        <button class="hero-option" data-class="Маг" data-icon="🔮">
+          <span class="hero-icon">🔮</span>
+          <span class="hero-name-label">Маг</span>
+          <span class="hero-desc">Подсказки в загадках приходят чуть раньше</span>
+        </button>
+        <button class="hero-option" data-class="Плут" data-icon="🗡️">
+          <span class="hero-icon">🗡️</span>
+          <span class="hero-name-label">Плут</span>
+          <span class="hero-desc">Судьба благосклоннее — кубик сдаётся быстрее</span>
+        </button>
+        <button class="hero-option" data-class="Бард" data-icon="🎻">
+          <span class="hero-icon">🎻</span>
+          <span class="hero-name-label">Бард</span>
+          <span class="hero-desc">Испытание памяти капельку короче</span>
+        </button>
+        <button class="hero-option" data-class="Следопыт" data-icon="🏹">
+          <span class="hero-icon">🏹</span>
+          <span class="hero-name-label">Следопыт</span>
+          <span class="hero-desc">Золотая зона реакции чуть шире</span>
+        </button>
+      </div>
+
+      <div class="riddle-eyebrow" style="margin-top:8px;">Уровень прохождения</div>
+      <div class="difficulty-row" id="startDifficultyOptions">
+        <button class="difficulty-btn" data-difficulty="easy">
+          <span class="d-title">😌 Лёгкий путь</span>
+          <span class="d-desc">Проще загадки, добрее кубик и руны</span>
+        </button>
+        <button class="difficulty-btn" data-difficulty="hard">
+          <span class="d-title">🔥 Для настоящих искателей</span>
+          <span class="d-desc">Все испытания в полную силу</span>
+        </button>
+      </div>
+
+      <button class="btn" id="heroConfirmBtn" disabled>В путь!</button>
+    </div>
+  </section>
+
+  <!-- ============ MAP ============ -->
+  <section class="scene" id="scene-map">
+    <div class="map-hud">
+      <div>Искатель: <span class="hero-name">Ctoik</span><span id="heroClassLabel"></span></div>
+      <div class="hud-right">
+        <div class="inventory-row" id="inventoryRow"></div>
+        <button class="achievements-btn" id="achievementsBtn">🏆 Награды</button>
+        <button class="achievements-btn" id="resetProgressBtn" title="Начать заново">🔄</button>
+        <span class="hard-badge" id="hardModeBadge" style="display:none">🔥 ХАРДКОР</span>
+        <span class="ngplus-badge" id="ngPlusBadge" style="display:none">🌟 NEW GAME+</span>
+        <div class="progress-tag" id="progressTag">0 / 6 испытаний</div>
+      </div>
+    </div>
+
+    <div class="map-wrap">
+      <div class="map-svg-wrap">
+        <svg class="map-svg" viewBox="0 0 400 800" id="mapSvg"></svg>
+      </div>
+    </div>
+
+    <div class="map-hint" id="mapHint">Выбери следующее испытание, освещённое пламенем</div>
+  </section>
+
+  <!-- ============ ACHIEVEMENTS GALLERY ============ -->
+  <section class="scene" id="scene-achievements">
+    <div class="achievements-card">
+      <div class="riddle-eyebrow">Трофеи искателя</div>
+      <p class="fate-flavor">Награды, добытые в этом приключении.</p>
+      <div class="divider"></div>
+
+      <div class="achievements-list" id="achievementsList"></div>
+
+      <button class="btn-ghost" id="achievementsLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CHEST ============ -->
+  <section class="scene" id="scene-chest">
+
+    <!-- Stage 1: locks -->
+    <div class="chest-card" id="chestStageLocks">
+      <div class="riddle-eyebrow">Легендарный артефакт</div>
+      <div class="chest-icon" id="chestIcon"><svg class="chest-svg" viewBox="0 0 64 56" width="1em" height="0.875em" aria-label="сундук" role="img"><path d="M6 22 Q6 6 32 6 Q58 6 58 22 Z" fill="#8b4a1f" stroke="#3b1d0a" stroke-width="2"/><path d="M14 22 Q14 9 20 7.5 M50 22 Q50 9 44 7.5" fill="none" stroke="#e2b04a" stroke-width="4"/><rect x="6" y="22" width="52" height="30" rx="2" fill="#a0582a" stroke="#3b1d0a" stroke-width="2"/><path d="M6 30 H58 M6 44 H58" stroke="#6e3a17" stroke-width="1.5"/><rect x="12" y="22" width="6" height="30" fill="#e2b04a" stroke="#7a5a1a" stroke-width="1"/><rect x="46" y="22" width="6" height="30" fill="#e2b04a" stroke="#7a5a1a" stroke-width="1"/><rect x="4" y="20" width="56" height="5" rx="1.5" fill="#e2b04a" stroke="#7a5a1a" stroke-width="1"/><rect x="26" y="20" width="12" height="15" rx="2" fill="#f0d48a" stroke="#7a5a1a" stroke-width="1.2"/><circle cx="32" cy="27" r="2" fill="#3b1d0a"/><rect x="31" y="27" width="2" height="5" fill="#3b1d0a"/></svg></div>
+      <div class="lock-row" id="lockRow"></div>
+      <p class="fate-flavor" id="lockFlavor">Четыре замка сломаны. Остался последний — и он не открывается ключом.</p>
+      <button class="btn" id="openHeartBtn">Открыть сердце</button>
+    </div>
+
+    <!-- Stage 1.5: candle -->
+    <div class="chest-card candle-card" id="chestStageCandle" style="display:none">
+      <div class="riddle-eyebrow">Прежде чем читать дальше</div>
+      <p class="fate-flavor">Загадай желание — и задуй свечу.</p>
+      <div class="candle-scene">
+        <div class="candle-smoke-layer" id="candleSmoke"></div>
+        <div class="candle-flame" id="candleFlame"></div>
+        <div class="candle-body"></div>
+        <div class="candle-cake">🎂</div>
+      </div>
+      <div class="candle-meter"><div class="candle-meter-fill" id="candleMeterFill"></div></div>
+      <button class="btn" id="blowCandleBtn">Задуть свечу (зажми)</button>
+      <div class="hall-hint">нажми и удерживай, пока свеча не погаснет</div>
+    </div>
+
+    <!-- Stage 2: letter -->
+    <div class="chest-card letter-card" id="chestStageLetter" style="display:none">
+      <div class="riddle-eyebrow">Письмо</div>
+      <div class="divider"></div>
+      <p class="letter-text" id="letterText"></p>
+      <div class="letter-skip-hint" id="letterSkipHint">нажми на текст, чтобы дописать письмо сразу</div>
+      <button class="btn" id="continueOpenBtn">Продолжить</button>
+    </div>
+
+    <!-- Stage 3: reveal -->
+    <div class="chest-card reveal-card" id="chestStageReveal" style="display:none">
+      <div class="chest-icon glowing" id="chestIconOpen"><svg class="chest-svg" viewBox="0 0 64 56" width="1em" height="0.875em" aria-label="сундук" role="img"><path d="M6 22 Q6 6 32 6 Q58 6 58 22 Z" fill="#8b4a1f" stroke="#3b1d0a" stroke-width="2"/><path d="M14 22 Q14 9 20 7.5 M50 22 Q50 9 44 7.5" fill="none" stroke="#e2b04a" stroke-width="4"/><rect x="6" y="22" width="52" height="30" rx="2" fill="#a0582a" stroke="#3b1d0a" stroke-width="2"/><path d="M6 30 H58 M6 44 H58" stroke="#6e3a17" stroke-width="1.5"/><rect x="12" y="22" width="6" height="30" fill="#e2b04a" stroke="#7a5a1a" stroke-width="1"/><rect x="46" y="22" width="6" height="30" fill="#e2b04a" stroke="#7a5a1a" stroke-width="1"/><rect x="4" y="20" width="56" height="5" rx="1.5" fill="#e2b04a" stroke="#7a5a1a" stroke-width="1"/><rect x="26" y="20" width="12" height="15" rx="2" fill="#f0d48a" stroke="#7a5a1a" stroke-width="1.2"/><circle cx="32" cy="27" r="2" fill="#3b1d0a"/><rect x="31" y="27" width="2" height="5" fill="#3b1d0a"/></svg></div>
+      <div class="mystery-lines" id="mysteryLines"></div>
+      <div class="final-item" id="finalItem" style="display:none">
+        <div class="final-item-glow" id="finalItemGlow"></div>
+        <div class="final-item-icon">💰</div>
+        <div class="final-item-title">30 000 ₽ — трать как хочешь и на что хочешь</div>
+      </div>
+      <div class="stats-report" id="statsReport" style="display:none"></div>
+      <div class="the-end" id="theEnd" style="display:none">
+        <div class="the-end-line">— КОНЕЦ —</div>
+        <div class="the-end-sub">...или начало чего-то нового. Судя по всему, довольно легендарного.</div>
+        <div class="the-end-timer" id="theEndTimer"></div>
+        <div class="the-end-compare" id="runCompare" style="display:none"></div>
+        <div class="qr-block" id="qrBlock" style="display:none">
+          <img id="qrImg" alt="QR-код" width="140" height="140">
+          <div class="qr-caption">Ещё один сюрприз ждёт по ссылке</div>
+        </div>
+        <div class="end-btn-row">
+          <button class="btn-ghost" id="rereadLetterBtn">✉️ Перечитать письмо</button>
+          <button class="btn-ghost" id="backToMapBtn">🗺️ Вернуться на карту</button>
+          <button class="btn-ghost" id="creditsBtn">🎬 Титры</button>
+          <button class="btn-ghost" id="hardModeBtn" style="display:none">🔥 Пройти на харде</button>
+          <button class="btn-ghost" id="ngPlusBtn" style="display:none">🌟 New Game+</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ RIDDLES MINI-GAME ============ -->
+  <section class="scene" id="scene-riddles">
+
+    <!-- Stage 0: difficulty select -->
+    <div class="riddle-card" id="riddleStageDifficulty">
+      <div class="riddle-eyebrow">Зал загадок</div>
+      <p class="fate-flavor">Выбери, насколько коварными будут загадки.</p>
+      <div class="divider"></div>
+      <div class="difficulty-row">
+        <button class="difficulty-btn" id="diffEasy">
+          <span class="d-title">Лёгкий режим</span>
+          <span class="d-desc">Для тех, кто пришёл праздновать, а не страдать</span>
+        </button>
+        <button class="difficulty-btn" id="diffHard">
+          <span class="d-title">Для настоящих искателей</span>
+          <span class="d-desc">Логика, счёт и никакой пощады</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage 1: questions -->
+    <div class="riddle-card" id="riddleStageQuestions" style="display:none">
+      <div class="riddle-eyebrow">Зал загадок</div>
+      <div class="riddle-progress" id="riddleProgress">Загадка 1 / 3</div>
+      <div class="divider"></div>
+      <p class="riddle-question" id="riddleQuestion">Вопрос загружается...</p>
+      <input type="text" class="riddle-input" id="riddleInput" placeholder="Твой ответ...">
+      <div class="riddle-feedback" id="riddleFeedback"></div>
+      <button class="btn" id="riddleSubmit">Ответить</button>
+      <button class="btn-ghost" id="riddleLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ COMPANION SPIRIT ============ -->
+  <div class="companion-bubble" id="companionBubble">
+    <span class="companion-icon">👻</span>
+    <span class="companion-text" id="companionText"></span>
+  </div>
+  <button class="companion-avatar" id="companionAvatar" title="Спросить совета">👻</button>
+
+  <!-- ============ ACHIEVEMENT TOAST (full-screen, cinematic) ============ -->
+  <div class="achievement-backdrop" id="achievementBackdrop"></div>
+  <div class="achievement-toast achievement-big" id="achievementToast">
+    <div class="achievement-eyebrow">Достижение открыто</div>
+    <div class="achievement-icon" id="achievementIcon">🏆</div>
+    <div>
+      <div class="achievement-title" id="achievementTitle">Острый ум</div>
+      <div class="achievement-desc" id="achievementDesc">Загадка разгадана</div>
+    </div>
+  </div>
+
+  <!-- ============ EASTER EGG TOAST ============ -->
+  <div class="achievement-toast egg-toast" id="eggToast">
+    <div class="achievement-icon" id="eggIcon">🥩</div>
+    <div>
+      <div class="achievement-title" id="eggTitle">Секрет найден</div>
+      <div class="achievement-desc" id="eggDesc"></div>
+    </div>
+  </div>
+
+  <!-- ============ SECRET BONUS ROOM ============ -->
+  <section class="scene" id="scene-secret">
+    <div class="secret-card">
+      <div class="riddle-eyebrow">??? Незаметное место ???</div>
+      <div class="secret-icon">🍄</div>
+      <p class="fate-flavor" id="secretText">
+        Под неприметным грибом сидит крошечный дух-хранитель тропы.
+        «Не каждый смотрит по сторонам, — говорит он. — Что скажешь, раз уж нашёл меня?»
+      </p>
+      <div class="secret-choices" id="secretChoices">
+        <button class="difficulty-btn secret-choice" data-choice="0">
+          <span class="d-title">«Просто было любопытно»</span>
+        </button>
+        <button class="difficulty-btn secret-choice" data-choice="1">
+          <span class="d-title">«Ищу все секреты подряд»</span>
+        </button>
+        <button class="difficulty-btn secret-choice" data-choice="2">
+          <span class="d-title">«А ты кто вообще такой?»</span>
+        </button>
+      </div>
+      <p class="fate-flavor" id="secretReply" style="display:none"></p>
+      <button class="btn-ghost" id="secretLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ FATE MINI-GAME (D20) ============ -->
+  <section class="scene" id="scene-fate">
+    <div class="fate-card">
+      <div class="riddle-eyebrow">Испытание судьбы</div>
+      <p class="fate-flavor" id="fateFlavor">Брось кубик. Судьба сегодня к тебе благосклонна — но она любит драму.</p>
+      <div class="divider"></div>
+
+      <div class="dice-stage">
+        <div class="d20" id="d20">
+          <span id="d20Face">?</span>
+        </div>
+        <div class="dice-shadow" id="diceShadow"></div>
+      </div>
+
+      <div class="fate-result" id="fateResult"></div>
+
+      <button class="btn" id="rollBtn">Бросить кубик</button>
+      <button class="btn-ghost" id="fateLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ MEMORY MINI-GAME (RUNES) ============ -->
+  <section class="scene" id="scene-memory">
+    <div class="memory-card">
+      <div class="riddle-eyebrow">Испытание мудрости</div>
+      <p class="fate-flavor" id="memoryFlavor">Смотри внимательно. Руны говорят один раз.</p>
+      <div class="riddle-progress" id="memoryProgress">Уровень 1 / 6</div>
+      <div class="divider"></div>
+
+      <div class="rune-grid" id="runeGrid">
+        <button class="rune rune-fire" data-rune="fire"><img class="rune-photo" alt=""><span class="rune-fallback">🔥</span></button>
+        <button class="rune rune-ice" data-rune="ice"><img class="rune-photo" alt=""><span class="rune-fallback">❄️</span></button>
+        <button class="rune rune-lightning" data-rune="lightning"><img class="rune-photo" alt=""><span class="rune-fallback">⚡</span></button>
+        <button class="rune rune-nature" data-rune="nature"><img class="rune-photo" alt=""><span class="rune-fallback">🌿</span></button>
+      </div>
+
+      <div class="fate-result" id="memoryResult"></div>
+
+      <button class="btn" id="memoryStart">Смотреть руны</button>
+      <button class="btn-ghost" id="memoryLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ ALCHEMY MINI-GAME ============ -->
+  <section class="scene" id="scene-alchemy">
+    <div class="alchemy-card">
+      <div class="riddle-eyebrow">Мастерская зельевара</div>
+      <p class="fate-flavor">
+        Собери четыре ингредиента в единственно верном порядке. Никакой подсказки не будет —
+        только котёл после каждой попытки покажет, сколько ингредиентов легли на своё место.
+      </p>
+      <div class="divider"></div>
+
+      <div class="cauldron-row" id="cauldronRow">
+        <div class="cauldron-slot" data-slot="0"></div>
+        <div class="cauldron-slot" data-slot="1"></div>
+        <div class="cauldron-slot" data-slot="2"></div>
+        <div class="cauldron-slot" data-slot="3"></div>
+      </div>
+
+      <div class="ingredient-row" id="ingredientRow">
+        <button class="ingredient" data-id="spark"><span>🔥</span><b>Искра</b></button>
+        <button class="ingredient" data-id="drop"><span>💧</span><b>Капля</b></button>
+        <button class="ingredient" data-id="leaf"><span>🌿</span><b>Лист</b></button>
+        <button class="ingredient" data-id="spore"><span>🍄</span><b>Спора</b></button>
+        <button class="ingredient" data-id="bolt"><span>⚡</span><b>Молния</b></button>
+      </div>
+
+      <div class="alchemy-attempts" id="alchemyAttempts"></div>
+      <div class="fate-result" id="alchemyResult"></div>
+
+      <button class="btn-ghost" id="alchemyReset">Смешать заново</button>
+      <button class="btn-ghost" id="alchemyLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ FINAL HALL MINI-GAME (REACTION) ============ -->
+  <section class="scene" id="scene-hall">
+    <div class="hall-card">
+      <div class="riddle-eyebrow">Финальный зал</div>
+      <p class="fate-flavor" id="hallFlavor">Последний барьер перед сокровищницей. Поймай момент, когда бегунок войдёт в золотую зону.</p>
+      <div class="riddle-progress" id="hallProgress">Попытка 1 / 5</div>
+      <div class="divider"></div>
+
+      <div class="reaction-track" id="reactionTrack">
+        <div class="reaction-zone" id="reactionZone"></div>
+        <div class="reaction-pointer" id="reactionPointer"></div>
+      </div>
+
+      <div class="fate-result" id="hallResult"></div>
+
+      <button class="btn" id="hallCatchBtn">Поймать!</button>
+      <div class="hall-hint">или нажми пробел в нужный момент</div>
+      <button class="btn-ghost" id="hallLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <!-- ============ BOSS MINI-GAME ============ -->
+  <section class="scene" id="scene-boss">
+    <div class="boss-card">
+      <div class="riddle-eyebrow">Логово стража</div>
+      <p class="fate-flavor" id="bossFlavor">Страж будет крепнуть от каждой твоей ошибки. Бей точно и быстро.</p>
+      <div class="divider"></div>
+
+      <div class="boss-stage">
+        <div class="boss-figure" id="bossFigure">👹</div>
+        <div class="boss-hp-wrap">
+          <div class="boss-hp-label"><span>Мощь стража</span><span id="bossHpPercent">100%</span></div>
+          <div class="boss-hp-bar"><div class="boss-hp-fill" id="bossHpFill"></div></div>
+        </div>
+        <div class="boss-float-layer" id="bossFloatLayer"></div>
+      </div>
+
+      <div class="boss-prompt" id="bossPrompt">Готовься...</div>
+      <div class="boss-target-row" id="bossTargetRow"></div>
+
+      <div class="fate-result" id="bossResult"></div>
+
+      <button class="btn-ghost" id="bossLeave">Вернуться к карте</button>
+    </div>
+  </section>
+
+  <script src="audio.js"></script>
+  <script src="script.js"></script>
+  <script src="scenes/riddles.js"></script>
+  <script src="scenes/fate.js"></script>
+  <script src="scenes/memory.js"></script>
+  <script src="scenes/alchemy.js"></script>
+  <script src="scenes/hall.js"></script>
+  <script src="scenes/boss.js"></script>
+  <script src="scenes/chest.js"></script>
+  <script src="scenes/secret.js"></script>
+</body>
+</html>
